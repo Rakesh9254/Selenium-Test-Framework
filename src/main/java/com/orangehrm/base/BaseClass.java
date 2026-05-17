@@ -195,25 +195,27 @@ public class BaseClass {
 		if (seleniumGrid) {
 			getDriver().get(prop.getProperty("url_grid"));
 		} else {
-			getDriver().get(prop.getProperty("url_local"));
+			getDriver().get(prop.getProperty("url_base"));
 		}
 	}
 
 	@AfterMethod
 	public synchronized void tearDown() {
-		if (getDriver() != null) {
+		// WebDriver is closed in TestListener after screenshots are captured
+	}
+
+	public static synchronized void closeDriver() {
+		WebDriver webDriver = driver.get();
+		if (webDriver != null) {
 			try {
-				getDriver().quit();
+				webDriver.quit();
 			} catch (Exception e) {
 				System.out.println("unable to quit the driver:" + e.getMessage());
 			}
+			logger.info("WebDriver instance is closed.");
+			driver.remove();
+			actionDriver.remove();
 		}
-		logger.info("WebDriver instance is closed.");
-		driver.remove();
-		actionDriver.remove();
-		// driver = null;
-		// actionDriver = null;
-		// ExtentManager.endTest(); --This has been implemented in TestListener
 	}
 
 	/*
@@ -231,6 +233,10 @@ public class BaseClass {
 		}
 		return driver.get();
 
+	}
+
+	public static WebDriver getDriverIfPresent() {
+		return driver.get();
 	}
 
 	// Getter Method for ActionDriver
